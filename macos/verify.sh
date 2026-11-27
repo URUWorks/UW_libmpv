@@ -30,7 +30,9 @@ otool -L $f | grep -q "libdav1d" && echo yes || { echo "  BAD libavcodec without
 echo "--- libmpv has Lua (the ytdl_hook, to open URLs with yt-dlp):"
 for A in arm64 x86_64; do
   lipo -thin $A libmpv.2.dylib -output /tmp/libmpv-$A.dylib
-  strings /tmp/libmpv-$A.dylib | grep -q "^LuaJIT 2" && echo "$A yes" || { echo "  BAD libmpv $A without LuaJIT (no ytdl_hook)"; bad=1; }
+  # strings to a file: "strings | grep -q" + pipefail gives SIGPIPE false negatives
+  strings /tmp/libmpv-$A.dylib > /tmp/libmpv-$A.strings
+  grep -q "^LuaJIT 2" /tmp/libmpv-$A.strings && echo "$A yes" || { echo "  BAD libmpv $A without LuaJIT (no ytdl_hook)"; bad=1; }
 done
 echo "--- strong swift/UTI loads in libmpv x86_64:"
 otool -arch x86_64 -l libmpv.2.dylib | grep -A2 " LC_LOAD_DYLIB" | grep -E "Uniform" && { echo "  BAD UniformTypeIdentifiers must be weak"; bad=1; } || echo none
