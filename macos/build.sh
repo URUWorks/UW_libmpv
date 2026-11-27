@@ -98,7 +98,8 @@ make -C $S/luajit clean
 make -C $S/luajit -j$J amalg PREFIX=$P CC=clang TARGET_FLAGS="-arch $A" \
   MACOSX_DEPLOYMENT_TARGET=$MIN BUILDMODE=static
 make -C $S/luajit install PREFIX=$P MACOSX_DEPLOYMENT_TARGET=$MIN
-rm -f $P/lib/libluajit-5.1*.dylib $P/bin/luajit*
+# (N): no error when nothing matches (zsh), the static build makes no dylib
+rm -f $P/lib/libluajit-5.1*.dylib(N) $P/bin/luajit*(N)
 fi
 
 if step mpv; then
