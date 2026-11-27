@@ -30,7 +30,7 @@ msetup() { # srcdir builddir [opts...]
   ninja -C $bld -j$J install
 }
 
-STEPS=(freetype fribidi harfbuzz libass dav1d ffmpeg libplacebo mpv)
+STEPS=(freetype fribidi harfbuzz libass dav1d ffmpeg libplacebo luajit mpv)
 FROM=${FROM:-freetype}
 step() { # skip until $FROM is reached
   (( ${STEPS[(Ie)$1]} >= ${STEPS[(Ie)$FROM]} )) || return 1
@@ -91,15 +91,26 @@ msetup $S/libplacebo $B/libplacebo -Dvulkan=disabled -Dopengl=enabled \
   -Dfuzz=false -Dunwind=disabled -Dxxhash=disabled
 fi
 
+if step luajit; then
+# static (linked into libmpv, one dylib less): the ytdl_hook of mpv is a Lua
+# script, without Lua URLs (YouTube...) can't be opened
+make -C $S/luajit clean
+make -C $S/luajit -j$J amalg PREFIX=$P CC=clang TARGET_FLAGS="-arch $A" \
+  MACOSX_DEPLOYMENT_TARGET=$MIN BUILDMODE=static
+make -C $S/luajit install PREFIX=$P MACOSX_DEPLOYMENT_TARGET=$MIN
+rm -f $P/lib/libluajit-5.1*.dylib $P/bin/luajit*
+fi
+
 if step mpv; then
-LDFLAGS="$LDFLAGS -Wl,-weak_framework,UniformTypeIdentifiers" msetup $S/mpv-0.40.0 $B/mpv -Dlibmpv=true -Dcplayer=false -Dlua=disabled \
+LDFLAGS="$LDFLAGS -Wl,-weak_framework,UniformTypeIdentifiers" msetup $S/mpv $B/mpv -Dlibmpv=true -Dcplayer=false -Dlua=luajit \
   -Djavascript=disabled -Dswift-build=enabled -Dmacos-media-player=disabled \
   -Dswift-flags="-target $( [[ $A == arm64 ]] && echo arm64 || echo x86_64 )-apple-macos$MIN" \
   -Dmanpage-build=disabled -Dvulkan=disabled -Dsdl2-audio=disabled \
   -Dsdl2-video=disabled -Dsdl2-gamepad=disabled -Dlibavdevice=disabled \
   -Dlibarchive=disabled -Duchardet=disabled -Dlcms2=disabled -Djpeg=disabled \
   -Dcdda=disabled -Ddvdnav=disabled -Dlibbluray=disabled -Drubberband=disabled \
-  -Dzimg=disabled -Dvapoursynth=disabled
+  -Dzimg=disabled -Dvapoursynth=disabled -Ddvda=disabled -Dlibcurl=disabled \
+  -Dsubrandr=disabled
 fi
 
 echo "\n===== [$A] DONE ====="

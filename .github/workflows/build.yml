@@ -149,5 +149,5 @@ jobs:
           else
             gh release create "v$UPSTREAM" out/*.zip -R "$REPO" \
               --target "${{ github.sha }}" --title "libmpv $UPSTREAM" --latest \
-              --notes "Windows (x64, ARM64): libmpv from the $UPSTREAM build of https://github.com/$UPSTREAM_REPO. macOS: universal libmpv (mpv 0.40.0) built from the sources of macos/sources.txt. The legacy builds (Windows 7/8.1, macOS 10.11-10.14) are the frozen ones."
+              --notes "Windows (x64, ARM64): libmpv from the $UPSTREAM build of https://github.com/$UPSTREAM_REPO. macOS: universal libmpv (mpv 0.42.0, with Lua for yt-dlp) built from the sources of macos/sources.txt. The legacy builds (Windows 7/8.1, macOS 10.11-10.14) are the frozen ones."
           fi

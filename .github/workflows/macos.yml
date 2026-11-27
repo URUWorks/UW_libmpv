@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  MPV_VERSION: "0.40.0"
+  MPV_VERSION: "0.42.0"
 
 jobs:
   build:
@@ -105,7 +105,7 @@ jobs:
           libmpv for Tero Subtitler, universal (arm64 + x86_64), ad-hoc signed.
           Minimum macOS: arm64 11.0, x86_64 10.15. $(xcodebuild -version | head -1).
           mpv ${MPV_VERSION} (libmpv only), patches: $(cd $F && ls *.patch | tr '\n' ' ')
-          Sources: $(grep -v '^#' macos/sources.txt | cut -d'|' -f1 | tr '\n' ' ')libplacebo-7.351.0
+          Sources: $(grep -v '^#' macos/sources.txt | cut -d'|' -f1 | tr '\n' ' ')mpv-0.42.0 libplacebo-7.387.0 LuaJIT-2.1 (static)
           Install names are @rpath/<lib>, references between them @loader_path/<lib>.
           EOF
           sed -i '' 's/^ *//' $F/BUILD-INFO.txt
