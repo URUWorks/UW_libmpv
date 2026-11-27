@@ -34,5 +34,6 @@ for p in $H/patches/*.patch; do
   patch -p1 -N -l --dry-run -s < $p && patch -p1 -N -l -s < $p || echo "already applied: $p"
 done
 grep -q "if isApplication { DispatchQueue.main.sync" osdep/mac/app_hub.swift
+grep -q "#if HAVE_VULKAN" video/out/mac/view.swift
 # the open dialogs on macOS 10.15 (UTType is macOS 11+) are fixed in mpv itself since 0.41
 grep -q "#available(macOS 11.0, \*)" osdep/mac/dialog.swift
